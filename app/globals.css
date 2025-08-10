@@ -1,0 +1,351 @@
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css');
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/font-face.css');
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/samim-font@v4.0.5/dist/font-face.css');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    * {
+        @apply border-gray-200;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    body {
+        @apply bg-gray-50 text-gray-900;
+        font-feature-settings: "rlig" 1, "calt" 1;
+        direction: rtl;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        line-height: 1.7;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-bold text-gray-900;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        letter-spacing: -0.01em;
+    }
+
+    /* Form Elements */
+    input,
+    textarea,
+    select {
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    /* Buttons */
+    button {
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 500;
+    }
+
+    /* Labels */
+    label {
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 500;
+    }
+
+    /* Paragraphs and spans */
+    p,
+    span,
+    div {
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    /* Table elements */
+    table,
+    th,
+    td {
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    /* Links */
+    a {
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    h1 {
+        @apply text-3xl;
+    }
+
+    h2 {
+        @apply text-2xl;
+    }
+
+    h3 {
+        @apply text-xl;
+    }
+
+    h4 {
+        @apply text-lg;
+    }
+
+    h5 {
+        @apply text-base;
+    }
+
+    h6 {
+        @apply text-sm;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center rounded-md text-sm ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    .btn-primary {
+        @apply btn bg-primary-600 text-white hover:bg-primary-700;
+    }
+
+    .btn-secondary {
+        @apply btn bg-gray-200 text-gray-900 hover:bg-gray-300;
+    }
+
+    .btn-danger {
+        @apply btn bg-red-600 text-white hover:bg-red-700;
+    }
+
+    .input {
+        @apply flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 400;
+        line-height: 1.6;
+        letter-spacing: 0.005em;
+    }
+
+    .card {
+        @apply rounded-lg border bg-white p-6 shadow-sm;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    .card-header {
+        @apply mb-4 flex items-center justify-between;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 600;
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-md px-2 py-1 text-xs;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+    }
+
+    .badge-success {
+        @apply badge bg-green-100 text-green-700;
+    }
+
+    .badge-warning {
+        @apply badge bg-yellow-100 text-yellow-700;
+    }
+
+    .badge-info {
+        @apply badge bg-blue-100 text-blue-700;
+    }
+
+    .badge-danger {
+        @apply badge bg-red-100 text-red-700;
+    }
+
+    .sidebar {
+        @apply fixed inset-y-0 z-50 flex w-72 flex-col bg-white border-l border-gray-200;
+    }
+
+    .sidebar-item {
+        @apply flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900;
+    }
+
+    .sidebar-item.active {
+        @apply bg-primary-50 text-primary-700;
+    }
+
+    /* Table Styles */
+    .table {
+        @apply w-full border-collapse bg-white rounded-lg overflow-hidden shadow-sm;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    .table th {
+        @apply bg-gray-50 px-6 py-4 text-right text-sm border-b border-gray-200;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 600;
+        color: #374151;
+        letter-spacing: 0.01em;
+    }
+
+    .table td {
+        @apply px-6 py-4 text-sm border-b border-gray-100;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 400;
+        color: #111827;
+        line-height: 1.6;
+    }
+
+    .table tr:hover {
+        @apply bg-gray-50;
+    }
+
+    .table tr:last-child td {
+        @apply border-b-0;
+    }
+
+    /* Action Buttons */
+    .action-btn {
+        @apply inline-flex items-center justify-center w-8 h-8 rounded-full text-sm transition-all duration-200 hover:scale-110;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 500;
+    }
+
+    .action-btn-edit {
+        @apply action-btn bg-blue-100 text-blue-700 hover:bg-blue-200;
+    }
+
+    .action-btn-delete {
+        @apply action-btn bg-red-100 text-red-700 hover:bg-red-200;
+    }
+
+    .action-btn-view {
+        @apply action-btn bg-green-100 text-green-700 hover:bg-green-200;
+    }
+
+    .action-btn-settings {
+        @apply action-btn bg-gray-100 text-gray-700 hover:bg-gray-200;
+    }
+
+    /* Status Badges */
+    .status-active {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-green-100 text-green-800;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+    }
+
+    .status-inactive {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-red-100 text-red-800;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+    }
+
+    .status-pending {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-yellow-100 text-yellow-800;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+    }
+
+    /* Search and Filter */
+    .search-input {
+        @apply w-full max-w-sm px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .filter-select {
+        @apply px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    /* Cards */
+    .data-card {
+        @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    .stat-card {
+        @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+    }
+
+    .stat-card-value {
+        @apply text-3xl text-gray-900;
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 700;
+    }
+
+    .stat-card-label {
+        @apply text-sm text-gray-600 mt-1;
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 400;
+    }
+
+    /* Font Classes */
+    .font-title {
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .font-subtitle {
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+    }
+
+    .font-body {
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        line-height: 1.7;
+    }
+
+    .font-body-medium {
+        font-family: 'Shabnam', 'Samim', 'Tahoma', 'Arial', sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.005em;
+        line-height: 1.6;
+    }
+
+    .font-body-bold {
+        font-family: 'Shabnam', 'Vazir', 'Tahoma', sans-serif;
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.6;
+    }
+
+    .font-caption {
+        font-family: 'Samim', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        line-height: 1.5;
+    }
+
+    .font-button {
+        font-family: 'Vazir', 'Shabnam', 'Tahoma', sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    /* Line clamp utility */
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

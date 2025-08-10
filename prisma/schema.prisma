@@ -1,0 +1,450 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums for Ticketing
+enum TicketPriority {
+  IMMEDIATE
+  URGENT
+  NORMAL
+}
+
+enum TicketType {
+  PUBLIC
+  CASE
+}
+
+enum TicketStatus {
+  NEW
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REFERRAL
+  ON_HOLD
+  CANCELLED
+  REOPENED
+}
+// 🎯 وضعیت‌های جدید تیکت:
+// NEW - جدید (پیش‌فرض)
+// IN_PROGRESS - در حال انجام
+// RESOLVED - حل شده
+// CLOSED - بسته
+// REOPENED - بازگشایی شده
+// ON_HOLD - در انتظار
+// CANCELLED - لغو شده
+// PENDING - در انتظار
+// IN_REVIEW - در بررسی
+// PENDING_REVIEW - در انتظار بررسی
+
+// سطوح سلسله مراتبی (Level)
+model Level {
+  id          String   @id @default(cuid())
+  name        String   @unique // شخص، مدرسه، منطقه، استان، وزارت، شرکت، مدیر سیستم
+  code        String   @unique // person, school, region, province, ministry, company, admin
+  hierarchy   Int      @unique // 1=شخص، 2=مدرسه، 3=منطقه، 4=استان، 5=وزارت، 6=شرکت، 7=مدیر سیستم
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // روابط
+  organizations Organization[]
+  roles         Role[]
+  knowledgeEntries KnowledgeBaseEntry[]
+
+  @@map("levels")
+}
+
+// سازمان‌ها/ارگان‌ها (Organization)
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  code        String?  @unique
+  levelId     String
+  parentId    String?  // برای ساختار درختی
+  address     String?
+  phone       String?
+  email       String?
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // روابط
+  level        Level          @relation(fields: [levelId], references: [id])
+  parent       Organization?  @relation("OrganizationHierarchy", fields: [parentId], references: [id])
+  children     Organization[] @relation("OrganizationHierarchy")
+  users        User[]
+  userOrganizations UserOrganization[]
+
+  // tickets
+  ticketsAssigned   Ticket[]        @relation("OrganizationAssignedTickets")
+
+  @@map("organizations")
+}
+
+// نقش‌ها (Role)
+model Role {
+  id          String   @id @default(cuid())
+  name        String   // کارشناس فناوری، کارشناس امور اداری، ...
+  code        String   @unique // tech_expert, admin_expert, ...
+  levelId     String   // در کدام سطح تعریف شده
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // روابط
+  level           Level             @relation(fields: [levelId], references: [id])
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+  fromAssignments TicketAssignment[] @relation("TicketAssignmentFromRole")
+  toAssignments   TicketAssignment[] @relation("TicketAssignmentToRole")
+
+  @@map("roles")
+}
+
+// منابع سیستم (Resource)
+model Resource {
+  id          String   @id @default(cuid())
+  name        String   // لیست پرسنل، لیست مسابقات، ...
+  code        String   @unique // staff_list, competitions_list, ...
+  module      String   // HR, Education, Culture, ...
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // روابط
+  permissions Permission[]
+
+  @@map("resources")
+}
+
+// مجوزها (Permission)
+model Permission {
+  id          String   @id @default(cuid())
+  resourceId  String
+  action      String   // read, write, edit, delete
+  name        String   // خواندن لیست پرسنل، ویرایش لیست پرسنل
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // روابط
+  resource        Resource         @relation(fields: [resourceId], references: [id])
+  rolePermissions RolePermission[]
+
+  @@unique([resourceId, action])
+  @@map("permissions")
+}
+
+// ارتباط نقش و مجوز (RolePermission)
+model RolePermission {
+  id           String   @id @default(cuid())
+  roleId       String
+  permissionId String
+  isGranted    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // روابط
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// کاربران (User)
+model User {
+  id                String    @id @default(cuid())
+  username          String    @unique
+  email             String?   @unique
+  phone             String?   @unique
+  password          String
+  firstName         String
+  lastName          String
+  nationalCode      String?   @unique
+  isActive          Boolean   @default(true)
+  emailVerified     DateTime?
+  phoneVerified     DateTime?
+  lastLoginAt       DateTime?
+  passwordResetAt   DateTime?
+  passwordResetCode String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // سازمان اصلی کاربر
+  primaryOrganizationId String?
+  primaryOrganization   Organization? @relation(fields: [primaryOrganizationId], references: [id])
+
+  // روابط
+  userRoles         UserRole[]
+  userOrganizations UserOrganization[]
+  sessions          Session[]
+
+  // tickets
+  ticketsCreated    Ticket[]        @relation("UserCreatedTickets")
+  ticketsSent       Ticket[]        @relation("UserSentTickets")
+  ticketMessages    TicketMessage[]
+  assignedTickets   Ticket[]        @relation("UserAssignedTickets")
+  ticketsOpened     Ticket[]        @relation("UserOpenedTickets")
+  ticketsResolved   Ticket[]        @relation("UserResolvedTickets")
+  ticketsCancelled  Ticket[]        @relation("UserCancelledTickets")
+  ticketsReopened   Ticket[]        @relation("UserReopenedTickets")
+  ticketsReferred   Ticket[]        @relation("UserReferredTickets")
+  ticketsPreviousAssigned Ticket[]  @relation("UserPreviousAssignedTickets")
+  knowledgeEntries  KnowledgeBaseEntry[]
+  knowledgeRatings  KnowledgeBaseRating[]
+
+  @@map("users")
+}
+
+// ارتباط کاربر و نقش (UserRole)
+model UserRole {
+  id             String   @id @default(cuid())
+  userId         String
+  roleId         String
+  organizationId String?  // در کدام سازمان این نقش را دارد
+  isActive       Boolean  @default(true)
+  assignedAt     DateTime @default(now())
+  assignedBy     String?  // چه کسی این نقش را تخصیص داده
+  expiresAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // روابط
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role         Role          @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  organization UserOrganization? @relation(fields: [organizationId], references: [id])
+
+  @@unique([userId, roleId, organizationId])
+  @@map("user_roles")
+}
+
+// ارتباط کاربر و سازمان (UserOrganization)
+model UserOrganization {
+  id             String   @id @default(cuid())
+  userId         String
+  organizationId String
+  isActive       Boolean  @default(true)
+  joinedAt       DateTime @default(now())
+  leftAt         DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // روابط
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userRoles    UserRole[]
+
+  @@unique([userId, organizationId])
+  @@map("user_organizations")
+}
+
+// جلسات کاربری (Session)
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  deviceInfo   String?
+  ipAddress    String?
+  userAgent    String?
+  isActive     Boolean  @default(true)
+  expiresAt    DateTime
+  lastUsedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  // روابط
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// دسته‌بندی تیکت‌ها (چندسطحی)
+model TicketCategory {
+  id          String           @id @default(cuid())
+  name        String
+  code        String?          @unique
+  parentId    String?
+  description String?
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  parent      TicketCategory?  @relation("TicketCategoryHierarchy", fields: [parentId], references: [id])
+  children    TicketCategory[] @relation("TicketCategoryHierarchy")
+  tickets     Ticket[]
+  knowledgeEntries KnowledgeBaseEntry[]
+
+  @@map("ticket_categories")
+}
+
+// تیکت‌ها
+model Ticket {
+  id               String          @id @default(cuid())
+  title            String
+  description      String
+  categoryId       String?
+  personnelCode    String?
+  regionCode       String?
+  location         String?         // مکان درج
+  priority         TicketPriority  @default(NORMAL)
+  type             TicketType      @default(PUBLIC)
+  status           TicketStatus    @default(NEW)
+  sentAt           DateTime        @default(now())
+  respondedAt      DateTime?
+  closedAt         DateTime?
+  lastActivityAt   DateTime        @default(now()) // آخرین فعالیت
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  // روابط
+  category         TicketCategory? @relation(fields: [categoryId], references: [id])
+  creatorId        String          // کسی که تیکت را شروع کرده (اولین ایجادکننده)
+  creator          User            @relation("UserCreatedTickets", fields: [creatorId], references: [id], onDelete: Cascade)
+  senderId         String          // فرستنده فعلی (ممکن است در طول گردش تغییر کند)
+  sender           User            @relation("UserSentTickets", fields: [senderId], references: [id], onDelete: Cascade)
+  assignedToUserId String?
+  assignedToUser   User?           @relation("UserAssignedTickets", fields: [assignedToUserId], references: [id])
+  assignedOrgId    String?
+  assignedOrg      Organization?   @relation("OrganizationAssignedTickets", fields: [assignedOrgId], references: [id])
+  
+  // گردش فرایند
+  openedAt         DateTime?       // زمان باز شدن توسط دریافت‌کننده
+  openedByUserId   String?         // کاربری که تیکت را باز کرده
+  openedByUser     User?           @relation("UserOpenedTickets", fields: [openedByUserId], references: [id])
+  resolvedAt       DateTime?       // زمان حل شدن
+  resolvedByUserId String?         // کاربری که تیکت را حل کرده
+  resolvedByUser   User?           @relation("UserResolvedTickets", fields: [resolvedByUserId], references: [id])
+  cancelledAt      DateTime?       // زمان لغو
+  cancelledByUserId String?        // کاربری که تیکت را لغو کرده
+  cancelledByUser  User?           @relation("UserCancelledTickets", fields: [cancelledByUserId], references: [id])
+  reopenedAt       DateTime?       // زمان بازگشایی
+  reopenedByUserId String?         // کاربری که تیکت را بازگشایی کرده
+  reopenedByUser   User?           @relation("UserReopenedTickets", fields: [reopenedByUserId], references: [id])
+  
+  // فیلدهای ارجاع
+  referredAt       DateTime?       // زمان ارجاع
+  referredByUserId String?         // کاربری که تیکت را ارجاع داده
+  referredByUser   User?           @relation("UserReferredTickets", fields: [referredByUserId], references: [id])
+  previousAssignedToUserId String? // کاربر قبلی که تیکت برای او ارجاع شده بود
+  previousAssignedToUser   User?   @relation("UserPreviousAssignedTickets", fields: [previousAssignedToUserId], references: [id])
+
+  messages         TicketMessage[]
+  assignments      TicketAssignment[]
+  attachments      TicketAttachment[] @relation("DirectTicketAttachments")
+  knowledgeEntries KnowledgeBaseEntry[] // ورودی‌های پایگاه دانش ایجاد شده از این تیکت
+
+  @@map("tickets")
+}
+
+// پیام‌های تیکت (گفتگو)
+model TicketMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  userId     String
+  body       String
+  isInternal Boolean  @default(false) // پیام داخلی برای کارشناسان
+  createdAt  DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attachments TicketAttachment[] @relation("TicketAttachments")
+  knowledgeEntries KnowledgeBaseEntry[] // ورودی‌های پایگاه دانش ایجاد شده از این پیام
+
+  @@map("ticket_messages")
+}
+
+// فایل‌های پیوست تیکت (تصویر)
+model TicketAttachment {
+  id          String         @id @default(cuid())
+  ticketId    String?        // پیوست مستقیم تیکت
+  messageId   String?        // پیوست پیام
+  url         String
+  filename    String
+  contentType String
+  size        Int
+  createdAt   DateTime       @default(now())
+
+  ticket  Ticket?        @relation("DirectTicketAttachments", fields: [ticketId], references: [id], onDelete: Cascade)
+  message TicketMessage? @relation("TicketAttachments", fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@map("ticket_attachments")
+}
+
+// ارجاع و تاریخچه تخصیص
+model TicketAssignment {
+  id                String   @id @default(cuid())
+  ticketId          String
+  fromRoleId        String?
+  toRoleId          String?
+  fromOrganizationId String?
+  toOrganizationId   String?
+  note              String?
+  createdAt         DateTime @default(now())
+
+  // روابط
+  ticket       Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  fromRole     Role?  @relation("TicketAssignmentFromRole", fields: [fromRoleId], references: [id])
+  toRole       Role?  @relation("TicketAssignmentToRole", fields: [toRoleId], references: [id])
+
+  @@map("ticket_assignments")
+}
+
+// پایگاه دانش
+model KnowledgeBaseEntry {
+  id            String   @id @default(cuid())
+  title         String
+  content       String
+  categoryId    String?
+  authorId      String
+  levelId       String?
+  sourceTicketId String? // تیکت منبع این پاسخ
+  sourceMessageId String? // پیام منبع این پاسخ
+  helpfulCount  Int      @default(0) // تعداد امتیازات مثبت
+  viewCount     Int      @default(0) // تعداد مشاهده
+  tags          String[] // برچسب‌ها برای جستجوی بهتر
+  isActive      Boolean  @default(true)
+  isApproved    Boolean  @default(false) // تایید توسط مدیر
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // روابط
+  category       TicketCategory?    @relation(fields: [categoryId], references: [id])
+  author         User              @relation(fields: [authorId], references: [id])
+  level          Level?            @relation(fields: [levelId], references: [id])
+  sourceTicket   Ticket?           @relation(fields: [sourceTicketId], references: [id])
+  sourceMessage  TicketMessage?    @relation(fields: [sourceMessageId], references: [id])
+  ratings        KnowledgeBaseRating[]
+
+  @@map("knowledge_base")
+}
+
+// امتیازدهی پایگاه دانش
+model KnowledgeBaseRating {
+  id        String   @id @default(cuid())
+  entryId   String
+  userId    String
+  isHelpful Boolean  // true = مفید، false = غیرمفید
+  createdAt DateTime @default(now())
+
+  // روابط
+  entry KnowledgeBaseEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  user  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // یک کاربر فقط یک بار می‌تواند به یک entry امتیاز دهد
+  @@unique([entryId, userId])
+  @@map("knowledge_base_ratings")
+}
